@@ -34,7 +34,7 @@ evento: queda pendiente y se reintenta.
 import logging
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.clients.clientes_client import ClientesClientError
@@ -49,7 +49,7 @@ from app.schemas.movimiento import (
     MovimientoOut,
     ReconciliacionOut,
 )
-from app.services import movimiento_service
+from app.services import movimiento_service, recibo_service
 from app.services.movimiento_service import (
     ERRORES_DEFINITIVOS,
     IdempotencyKeyReutilizada,
@@ -171,6 +171,40 @@ def listar_movimientos(
     primero). Con `?id_cliente=N`, solo los de ese cliente.
     """
     return movimiento_service.listar_movimientos(db, id_cliente)
+
+
+@router.get(
+    "/movimientos/{id_movimiento}/recibo",
+    status_code=status.HTTP_200_OK,
+    responses={200: {"content": {"application/pdf": {}}, "description": "Recibo de la venta en PDF."}},
+)
+def obtener_recibo_de_venta(
+    id_movimiento: int,
+    db: Session = Depends(get_db),
+    _credenciales: tuple[str, dict] = Depends(requerir_rol(*ROLES_MOVIMIENTOS)),
+):
+    """
+    GET /api/v1/movimientos/{id}/recibo -> 200 OK con el PDF del recibo.
+
+    Solo las ventas confirmadas tienen recibo (409 si es otra categoría, si
+    sigue pendiente o si es anterior al registro de precios; 404 si no existe).
+    Se arma con el nombre y el precio guardados al momento de la venta, así que
+    pedirlo de nuevo (reimpresión) devuelve siempre el mismo recibo.
+    """
+    movimiento = movimiento_service.obtener_movimiento_por_id(db, id_movimiento)
+    if movimiento is None:
+        raise HTTPException(status_code=404, detail=f"No existe el movimiento con id_movimiento={id_movimiento}.")
+    try:
+        pdf = recibo_service.generar_recibo_pdf(movimiento)
+    except recibo_service.ReciboNoDisponible as error:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(error))
+    observabilidad.REGISTRO.inc("recibos_emitidos_total", "Recibos de venta generados en PDF.", {})
+    nombre = f"recibo-{recibo_service.numero_de_recibo(movimiento)}.pdf"
+    return Response(
+        content=pdf,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'inline; filename="{nombre}"', "Cache-Control": "no-store"},
+    )
 
 
 @router.get(

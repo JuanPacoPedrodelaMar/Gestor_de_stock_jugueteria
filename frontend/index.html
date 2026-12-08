@@ -462,6 +462,11 @@
   }
   .badge-venta, .badge-estropeo{ background: var(--danger-bg); color: var(--danger-fg); }
   .badge-ingreso, .badge-devolucion{ background: var(--ok-bg); color: var(--ok-fg); }
+  /* Recibo de la última venta: aparece tras registrar una venta (ver recibos.js) */
+  .recibo-panel{ border-left: 6px solid var(--ok-fg); }
+  .recibo-panel h2{ margin-top: 0; }
+  .recibo-panel .acciones-form{ margin-top: 12px; flex-wrap: wrap; }
+  .btn-recibo{ white-space: nowrap; }
   /* Movimiento guardado pero con el ajuste de stock todavía sin confirmar */
   .badge-pendiente{
     display:inline-block;
@@ -951,6 +956,18 @@
     </form>
   </section>
 
+  <section class="panel recibo-panel" id="panel-recibo" role="region" aria-labelledby="recibo-titulo" tabindex="-1" hidden>
+    <h2 id="recibo-titulo">🧾 Recibo de la venta</h2>
+    <p id="recibo-resumen"></p>
+    <div class="acciones-form">
+      <button type="button" class="btn-primario" id="btn-recibo-imprimir">🖨️ Imprimir recibo</button>
+      <button type="button" class="btn-secundario" id="btn-recibo-descargar">⬇️ Descargar PDF</button>
+      <button type="button" class="btn-secundario" id="btn-recibo-abrir">🔎 Ver en otra pestaña</button>
+      <button type="button" class="btn-secundario" id="btn-recibo-cerrar">Cerrar</button>
+    </div>
+    <small class="ayuda-campo" id="recibo-ayuda">Si la impresión directa no abre el cuadro de impresión en tu navegador, usá «Ver en otra pestaña» y presioná Ctrl+P.</small>
+  </section>
+
   <section class="panel">
     <h2>🧾 Historial de movimientos</h2>
     <table>
@@ -963,11 +980,12 @@
           <th>Cantidad</th>
           <th>Cliente</th>
           <th>Empleado</th>
+          <th>Recibo</th>
         </tr>
       </thead>
       <tbody id="tabla-movimientos">
         <tr>
-          <td colspan="7">
+          <td colspan="8">
             <div class="estado-carga">
               <span class="spinner" aria-hidden="true"></span>
               <span>Cargando movimientos...</span>
@@ -1055,6 +1073,7 @@
 
 <script src="config.js"></script>
 <script src="app.js"></script>
+<script src="recibos.js"></script>
 <script src="movimientos.js"></script>
 <script src="clientes.js"></script>
 <script src="solicitudes.js"></script>

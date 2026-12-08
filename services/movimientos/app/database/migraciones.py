@@ -16,6 +16,10 @@ documento del cliente al momento del movimiento: los clientes viven en el
 servicio de Clientes). Los movimientos viejos conservan su `dni_cliente`
 (columna de legado) y quedan con `id_cliente` en NULL.
 
+Con el recibo de venta se suman `nombre_producto` y `precio_unitario` (copia del
+producto al momento de la venta). Los movimientos viejos quedan con NULL: no se
+inventa un precio que no se guardó, y por eso no tienen recibo.
+
 Las tablas nuevas (outbox_eventos) las crea create_all, que se ejecuta
 después. No reemplaza a una herramienta de migraciones (Alembic): alcanza para
 el alcance de este proyecto.
@@ -54,6 +58,11 @@ def migrar_esquema(engine: Engine) -> None:
                     "(SELECT documento FROM clientes WHERE clientes.id_cliente = movimientos.id_cliente) "
                     "WHERE id_cliente IS NOT NULL"
                 ))
+
+        if "nombre_producto" not in columnas:
+            conexion.execute(text("ALTER TABLE movimientos ADD COLUMN nombre_producto VARCHAR(120)"))
+        if "precio_unitario" not in columnas:
+            conexion.execute(text("ALTER TABLE movimientos ADD COLUMN precio_unitario FLOAT"))
 
         conexion.execute(
             text("CREATE UNIQUE INDEX IF NOT EXISTS ux_movimientos_operacion_id ON movimientos (operacion_id)")

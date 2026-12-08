@@ -55,6 +55,7 @@ Documentación interactiva: `http://localhost:8002/docs`.
 |---|---|---|
 | `POST` | `/api/v1/movimientos` | Registra un movimiento y ajusta el stock en Productos (acepta `Idempotency-Key`) |
 | `POST` | `/api/v1/movimientos/reconciliar` | **Solo admin.** Resuelve los movimientos `pendiente`: confirma los que sí se aplicaron en Productos y descarta los que no. Nunca modifica el stock. Parámetro `antiguedad_minima_segundos` (default 300) |
+| `GET` | `/api/v1/movimientos/{id}/recibo` | **PDF del recibo** de una venta confirmada (`409` si no es venta, está pendiente o es anterior al registro de precios). Ver [`docs/RECIBOS.md`](../../docs/RECIBOS.md) |
 | `GET` | `/api/v1/movimientos` | Lista todos los movimientos, confirmados y pendientes (más reciente primero) |
 | `GET` | `/api/v1/productos/{id}/movimientos` | Lista los movimientos de un producto puntual |
 | `GET` | `/api/v1/productos/{id}/movimientos/cantidad` | Cantidad de movimientos de un producto (la usa Productos antes de dar de baja) |
@@ -215,6 +216,7 @@ Ambos puntos están cubiertos por `tests/test_bateria_minima.py`.
 | `RABBITMQ_EXIGIR_RUTEO` | `true` | Con `true`, un evento sin ninguna cola destino queda pendiente en el outbox en vez de descartarse |
 | `OUTBOX_RELAY_HABILITADO` | `true` | Si es `false` no arranca el relay (los tests y el modo local lo desactivan) |
 | `OUTBOX_INTERVALO_SEGUNDOS` | `5` | Cada cuánto el relay reintenta publicar pendientes (con backoff hasta 60 s ante fallas) |
+| `EMPRESA_*`, `RECIBO_*` | valores de ejemplo | Datos del comercio que se imprimen en el recibo de venta en PDF (razón social, CUIT, domicilio, condición de IVA, punto de venta, IVA contenido, leyenda). Detalle en [`docs/RECIBOS.md`](../../docs/RECIBOS.md) |
 
 ## Persistencia
 

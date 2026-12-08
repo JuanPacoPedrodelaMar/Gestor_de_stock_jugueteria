@@ -133,3 +133,18 @@ def test_copia_el_documento_de_la_tabla_clientes_de_la_version_intermedia(engine
     assert documento == "X-1234.567/A"
     assert sin_cliente is None
     assert "clientes" in inspect(engine).get_table_names()  # no se borra
+
+
+def test_migra_las_columnas_del_recibo_y_deja_las_ventas_viejas_sin_precio(engine_con_base_vieja):
+    engine = engine_con_base_vieja
+    migrar_esquema(engine)
+    Base.metadata.create_all(bind=engine)
+
+    columnas = {c["name"] for c in inspect(engine).get_columns("movimientos")}
+    assert {"nombre_producto", "precio_unitario"} <= columnas
+
+    db = sessionmaker(bind=engine)()
+    assert all(m.precio_unitario is None and m.nombre_producto is None for m in db.query(Movimiento).all())
+    db.close()
+
+    migrar_esquema(engine)  # idempotente: correrla de nuevo no falla

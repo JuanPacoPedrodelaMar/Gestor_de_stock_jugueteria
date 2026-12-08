@@ -154,6 +154,12 @@ def _confirmar(db: Session, movimiento: Movimiento, producto: dict) -> None:
     """
     Paso 3: pendiente -> confirmado + evento en el outbox, en UNA transacción.
 
+    En el mismo UPDATE se guarda la copia del producto (nombre y precio de venta
+    de ESTE momento) que usa el recibo. Si el movimiento se confirma por
+    reconciliación, el snapshot es el vigente al reconciliar (el de la venta no
+    se conservó): por eso el recibo de un movimiento reconciliado es una
+    excepción, ver README.
+
     El UPDATE condicional (solo si sigue pendiente) hace la transición atómica:
     si dos pedidos completan el mismo movimiento a la vez, solo uno la logra y
     solo ese encola el evento (no hay eventos duplicados por la carrera).
@@ -164,7 +170,11 @@ def _confirmar(db: Session, movimiento: Movimiento, producto: dict) -> None:
         update(Movimiento)
         .where(Movimiento.id_movimiento == movimiento.id_movimiento)
         .where(Movimiento.estado == ESTADO_PENDIENTE)
-        .values(estado=ESTADO_CONFIRMADO)
+        .values(
+            estado=ESTADO_CONFIRMADO,
+            nombre_producto=producto.get("nombre"),
+            precio_unitario=producto.get("precio_venta"),
+        )
     )
     if resultado.rowcount == 1:
         outbox.encolar_evento(db, publisher.ROUTING_KEY, payload)

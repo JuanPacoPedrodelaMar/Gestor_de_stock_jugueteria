@@ -7,6 +7,7 @@ COPY nginx-seguridad.conf /etc/nginx/snippets/seguridad.conf
 COPY nginx-proxy.conf /etc/nginx/snippets/proxy.conf
 COPY index.html /usr/share/nginx/html/index.html
 COPY app.js /usr/share/nginx/html/app.js
+COPY recibos.js /usr/share/nginx/html/recibos.js
 COPY movimientos.js /usr/share/nginx/html/movimientos.js
 COPY clientes.js /usr/share/nginx/html/clientes.js
 COPY solicitudes.js /usr/share/nginx/html/solicitudes.js

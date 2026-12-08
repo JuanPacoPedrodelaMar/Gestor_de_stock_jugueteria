@@ -34,6 +34,12 @@ class MovimientoOut(BaseModel):
     categoria_movimiento: str
     cantidad_movida: int
     id_producto: int
+    nombre_producto: Optional[str] = Field(
+        None, description="Nombre del producto al momento del movimiento (copia; el dato vivo está en Productos)."
+    )
+    precio_unitario: Optional[float] = Field(
+        None, description="Precio de venta unitario al momento del movimiento. Es el que usa el recibo."
+    )
     id_cliente: Optional[int] = None
     cliente_documento: Optional[str] = Field(
         None, description="Documento del cliente al momento del movimiento (copia; el dato vivo está en Clientes)."

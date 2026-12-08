@@ -21,7 +21,7 @@ sentido: pendiente -> confirmado. Una intención que Productos rechaza de
 forma definitiva (producto inexistente, stock insuficiente) se descarta
 porque nunca llegó a ser un movimiento.
 """
-from sqlalchemy import Column, DateTime, Index, Integer, String, func
+from sqlalchemy import Column, DateTime, Float, Index, Integer, String, func
 
 from app.database.db import Base
 
@@ -47,6 +47,14 @@ class Movimiento(Base):
     cantidad_movida = Column(Integer, nullable=False)
 
     id_producto = Column(Integer, nullable=False, index=True)
+
+    # Copia del producto AL MOMENTO de confirmar el movimiento (nombre y precio de
+    # venta). Existe para el recibo: un comprobante es un registro histórico y no
+    # puede cambiar si después se edita el precio o el nombre en Productos. Se
+    # completan en el paso 3 de la saga (_confirmar) con la respuesta de Productos.
+    # NULL en los movimientos anteriores a esta columna (esos no tienen recibo).
+    nombre_producto = Column(String(120), nullable=True)
+    precio_unitario = Column(Float, nullable=True)
 
     # Cliente (opcional). Los clientes son del servicio de Clientes (base propia):
     # acá solo se guarda su id y una copia de su documento al momento del

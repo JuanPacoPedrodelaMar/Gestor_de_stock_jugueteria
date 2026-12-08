@@ -60,6 +60,7 @@ class ProductosFalso:
 
     def __init__(self, stock_inicial=None):
         self.stock = dict(stock_inicial or {1: 10})
+        self.precios = {}  # id_producto -> precio de venta (por defecto 1500.0)
         self.claves_aplicadas = {}  # clave -> (id_producto, delta)
         self.llamadas_ajustar = []  # (id_producto, delta, clave)
         self.caido = False
@@ -73,6 +74,7 @@ class ProductosFalso:
             "nombre": f"Producto {id_producto}",
             "stock_actual": self.stock[id_producto],
             "stock_minimo": 3,
+            "precio_venta": self.precios.get(id_producto, 1500.0),
         }
 
     def ajustar_stock(self, id_producto, delta, token, clave=None):
@@ -232,6 +234,7 @@ def productos_mock(monkeypatch):
     falso = ProductosFalso(stock_inicial={1: 100_000})
     mock = MagicMock(wraps=falso.ajustar_stock)
     monkeypatch.setattr(productos_client, "ajustar_stock", mock)
+    mock.falso = falso  # para que un test pueda cambiar el precio o el stock del producto simulado
     return mock
 
 
