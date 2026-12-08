@@ -28,7 +28,8 @@ que además actúa de *gateway*.
 │   ├── adr/               # Decisiones de arquitectura (9 ADR)
 │   ├── OBSERVABILIDAD.md  # Logs, métricas, correlación, alertas
 │   ├── DESPLIEGUE.md      # Servidor, secretos, pipeline, rollback
-│   └── EVIDENCIAS_AE4.md  # Criterio de la consigna → dónde está la evidencia y cómo reproducirla
+│   ├── EVIDENCIAS_AE4.md  # Criterio de la consigna → dónde está la evidencia y cómo reproducirla
+│   └── RECIBOS.md         # Recibo de venta en PDF: cómo funciona, configuración y límites frente a ARCA
 ├── services/
 │   ├── auth/              # Login, JWT (access/refresh), roles (FastAPI + SQLite + Redis para la blacklist)
 │   ├── productos/         # CRUD de Producto + ajuste atómico e idempotente de stock (FastAPI + SQLite)

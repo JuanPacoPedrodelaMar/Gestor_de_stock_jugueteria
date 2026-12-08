@@ -97,6 +97,8 @@ app.add_middleware(
     allow_origins=CORS_ORIGINS,
     allow_methods=["*"],
     allow_headers=["*"],
+    # Para que el frontend (otro origen en desarrollo) pueda leer el nombre del PDF del recibo.
+    expose_headers=["Content-Disposition"],
 )
 
 

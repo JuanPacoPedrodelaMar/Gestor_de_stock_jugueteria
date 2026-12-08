@@ -143,6 +143,15 @@ services:
       RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-admin}:${RABBITMQ_DEFAULT_PASS:-admin123}@rabbitmq:5672/
       # Cada cuántos segundos el relay del outbox reintenta publicar eventos pendientes.
       OUTBOX_INTERVALO_SEGUNDOS: ${OUTBOX_INTERVALO_SEGUNDOS:-5}
+      # Datos que se imprimen en el recibo de venta (ver docs/RECIBOS.md).
+      EMPRESA_RAZON_SOCIAL: ${EMPRESA_RAZON_SOCIAL:-Juguetería (datos de ejemplo)}
+      EMPRESA_CUIT: ${EMPRESA_CUIT:-30-00000000-0}
+      EMPRESA_DOMICILIO: ${EMPRESA_DOMICILIO:-Domicilio del comercio}
+      EMPRESA_CONDICION_IVA: ${EMPRESA_CONDICION_IVA:-Responsable Inscripto}
+      EMPRESA_INICIO_ACTIVIDADES: ${EMPRESA_INICIO_ACTIVIDADES:-}
+      EMPRESA_PUNTO_VENTA: ${EMPRESA_PUNTO_VENTA:-1}
+      RECIBO_IVA_PORCENTAJE: ${RECIBO_IVA_PORCENTAJE:-21}
+      RECIBO_LEYENDA: ${RECIBO_LEYENDA:-}
     volumes:
       - movimientos_data:/app/data
     ports:

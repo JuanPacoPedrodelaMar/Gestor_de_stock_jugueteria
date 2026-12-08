@@ -184,6 +184,53 @@
         }
       }
     },
+    "/api/v1/movimientos/{id_movimiento}/recibo": {
+      "get": {
+        "tags": [
+          "Movimientos"
+        ],
+        "summary": "Obtener Recibo De Venta",
+        "description": "GET /api/v1/movimientos/{id}/recibo -> 200 OK con el PDF del recibo.\n\nSolo las ventas confirmadas tienen recibo (409 si es otra categoría, si\nsigue pendiente o si es anterior al registro de precios; 404 si no existe).\nSe arma con el nombre y el precio guardados al momento de la venta, así que\npedirlo de nuevo (reimpresión) devuelve siempre el mismo recibo.",
+        "operationId": "obtener_recibo_de_venta_api_v1_movimientos__id_movimiento__recibo_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id_movimiento",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id Movimiento"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recibo de la venta en PDF.",
+            "content": {
+              "application/json": {
+                "schema": {}
+              },
+              "application/pdf": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/productos/{id_producto}/movimientos": {
       "get": {
         "tags": [
@@ -374,9 +421,10 @@
           },
           "cantidad_movida": {
             "type": "integer",
+            "maximum": 1000000.0,
             "exclusiveMinimum": 0.0,
             "title": "Cantidad Movida",
-            "description": "Cantidad movida, siempre positiva; el signo lo define la categoría"
+            "description": "Cantidad movida, siempre positiva (hasta 1.000.000); el signo lo define la categoría"
           },
           "id_producto": {
             "type": "integer",
@@ -428,6 +476,30 @@
           "id_producto": {
             "type": "integer",
             "title": "Id Producto"
+          },
+          "nombre_producto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nombre Producto",
+            "description": "Nombre del producto al momento del movimiento (copia; el dato vivo está en Productos)."
+          },
+          "precio_unitario": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precio Unitario",
+            "description": "Precio de venta unitario al momento del movimiento. Es el que usa el recibo."
           },
           "id_cliente": {
             "anyOf": [

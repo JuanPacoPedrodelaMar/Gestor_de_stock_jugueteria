@@ -189,6 +189,7 @@ function mostrarLogin(mensaje = "") {
     if (zona) zona.innerHTML = "";
   });
   if (typeof limpiarClienteElegido === "function") limpiarClienteElegido();
+  if (typeof limpiarRecibo === "function") limpiarRecibo();
   const detalle = document.getElementById("panel-detalle-cliente");
   if (detalle) detalle.style.display = "none";
   appPrincipal.style.display = "none";

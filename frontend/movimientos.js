@@ -273,7 +273,7 @@ document.addEventListener("click", (evento) => {
 async function cargarMovimientos() {
   tablaMovimientos.innerHTML = `
     <tr>
-      <td colspan="7">
+      <td colspan="8">
         <div class="estado-carga">
           <span class="spinner" aria-hidden="true"></span>
           <span>Cargando movimientos...</span>
@@ -289,7 +289,7 @@ async function cargarMovimientos() {
     renderizarTablaMovimientos(movimientos);
   } catch (error) {
     if (error.sesionExpirada) return;
-    tablaMovimientos.innerHTML = `<tr><td colspan="7" class="vacio">No se pudo conectar con el servicio de Movimientos (${MOVIMIENTOS_API_BASE}).</td></tr>`;
+    tablaMovimientos.innerHTML = `<tr><td colspan="8" class="vacio">No se pudo conectar con el servicio de Movimientos (${MOVIMIENTOS_API_BASE}).</td></tr>`;
   }
 }
 
@@ -307,7 +307,7 @@ function textoClienteDeMovimiento(mov) {
 
 function renderizarTablaMovimientos(movimientos) {
   if (!movimientos.length) {
-    tablaMovimientos.innerHTML = `<tr><td colspan="7" class="vacio">Todavía no hay movimientos registrados.</td></tr>`;
+    tablaMovimientos.innerHTML = `<tr><td colspan="8" class="vacio">Todavía no hay movimientos registrados.</td></tr>`;
     return;
   }
 
@@ -330,6 +330,7 @@ function renderizarTablaMovimientos(movimientos) {
           <td>${mov.cantidad_movida}</td>
           <td>${escaparHtml(textoClienteDeMovimiento(mov))}</td>
           <td>${escaparHtml(mov.dni_empleado || "—")}</td>
+          <td>${celdaRecibo(mov)}</td>
         </tr>
       `;
     })
@@ -462,6 +463,8 @@ formMovimiento.addEventListener("submit", async (evento) => {
       reiniciarCategoria();
       cargarMovimientos();
       cargarOpcionesDeProductos();
+      // Una venta genera su recibo: se ofrece imprimirlo o descargarlo (ver recibos.js).
+      if (data.categoria_movimiento === "venta") mostrarReciboDeVenta(data);
       if (typeof cargarProductos === "function") cargarProductos();
     } else if (resp.status === 400 && Array.isArray(data.detalles)) {
       const sinCampo = mostrarErroresDeCampo(data.detalles, MAPA_CAMPOS_MOVIMIENTO, TRADUCCIONES_MOVIMIENTO);
